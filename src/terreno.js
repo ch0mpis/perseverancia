@@ -35,12 +35,43 @@ export function alturaEn(x, z) {
   return h;
 }
 
+// Alturas de los vértices de la malla, guardadas al crearla (fila = z, columna = x)
+let rejilla = null;
+const LADO = SEGMENTOS + 1;
+const CELDA = TAM / SEGMENTOS;
+
+// Altura de la superficie tal como se dibuja: interpola el mismo triángulo de la malla
+// que contiene (x, z). Las celdas miden ~2,7 m, así que alturaEn() puede diferir unos
+// centímetros; para apoyar el rover y sus huellas hace falta la altura exacta.
+export function alturaSuelo(x, z) {
+  if (!rejilla) return alturaEn(x, z);
+  const fx = (x + TAM / 2) / CELDA, fz = (z + TAM / 2) / CELDA;
+  const ix = Math.floor(fx), iz = Math.floor(fz);
+  if (ix < 0 || iz < 0 || ix >= SEGMENTOS || iz >= SEGMENTOS) return alturaEn(x, z);
+  const u = fx - ix, v = fz - iz;
+  // Esquinas como en PlaneGeometry: a (ix,iz), b (ix,iz+1), c (ix+1,iz+1), d (ix+1,iz).
+  // Cada celda se divide por la diagonal b-d en los triángulos (a,b,d) y (b,c,d).
+  const ha = rejilla[iz * LADO + ix], hb = rejilla[(iz + 1) * LADO + ix];
+  const hc = rejilla[(iz + 1) * LADO + ix + 1], hd = rejilla[iz * LADO + ix + 1];
+  if (u + v <= 1) return ha + u * (hd - ha) + v * (hb - ha);
+  return hc + (1 - u) * (hb - hc) + (1 - v) * (hd - hc);
+}
+
+// Normal de la superficie dibujada en (x, z), por diferencias finitas
+export function normalSuelo(x, z, salida = new THREE.Vector3()) {
+  const e = 0.25;
+  const dx = alturaSuelo(x + e, z) - alturaSuelo(x - e, z);
+  const dz = alturaSuelo(x, z + e) - alturaSuelo(x, z - e);
+  return salida.set(-dx, 2 * e, -dz).normalize();
+}
+
 export function crearTerreno() {
   const geo = new THREE.PlaneGeometry(TAM, TAM, SEGMENTOS, SEGMENTOS);
   geo.rotateX(-Math.PI / 2);
 
   const pos = geo.attributes.position;
   const colores = new Float32Array(pos.count * 3);
+  rejilla = new Float32Array(pos.count);
 
   // Colores de la arena: óxido en los valles, ocre claro en las crestas
   const valle = new THREE.Color('#7a3a1c');
@@ -53,6 +84,8 @@ export function crearTerreno() {
     const x = pos.getX(i), z = pos.getZ(i);
     const h = alturaEn(x, z);
     pos.setY(i, h);
+    // Tras rotateX(-π/2) el orden de los vértices va por filas de z creciente
+    rejilla[i] = h;
 
     // Mezcla de color según altura local y algo de ruido
     const t = THREE.MathUtils.clamp((h + 6) / 16, 0, 1);

@@ -1,7 +1,7 @@
 /* Estilos básicos: lienzo a pantalla completa */
 html, body { margin: 0; height: 100%; overflow: hidden; background: #2a160c; }
 canvas { display: block; }
-#titulo {
+#titulo, #ayuda {
   position: fixed; left: 24px; bottom: 20px; z-index: 2;
   font: 300 13px/1 system-ui, sans-serif; letter-spacing: 0.4em;
   color: rgba(255, 228, 196, 0.7); pointer-events: none;
@@ -12,3 +12,4 @@ body::after {
   content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 1;
   background: radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(30,10,0,0.45) 100%);
 }
+#ayuda { left: auto; right: 24px; letter-spacing: 0.2em; font-size: 12px; }

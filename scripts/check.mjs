@@ -79,8 +79,10 @@ async function main() {
   await pagina.setViewportSize({ width: 1600, height: 900 });
 
   const errores = [];
+  const mensajes = []; // console.log de la página, se muestran al final
   pagina.on('console', (m) => {
     if (m.type() === 'error') errores.push(`[consola] ${m.text()}`);
+    else if (m.type() === 'log' || m.type() === 'info') mensajes.push(m.text());
   });
   pagina.on('pageerror', (e) => errores.push(`[excepción] ${e.message}`));
   pagina.on('requestfailed', (r) =>
@@ -105,6 +107,11 @@ async function main() {
     await sesion.send('Browser.close');
   } catch { /* ya estaba cerrado */ }
   chrome.kill();
+
+  if (mensajes.length) {
+    console.log('\nConsola de la página:');
+    for (const t of mensajes) console.log('  ' + t.replaceAll('\n', '\n  '));
+  }
 
   if (errores.length) {
     console.log(`\n✗ ${errores.length} error(es):`);
