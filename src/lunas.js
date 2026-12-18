@@ -6,7 +6,7 @@ import { DIR_FOBOS, DIR_DEIMOS, RADIO_CIELO } from './config.js';
 
 // Cuerpo irregular tipo "patata" con cráteres suaves
 function cuerpoIrregular(semilla, alargamiento) {
-  const geo = new THREE.IcosahedronGeometry(1, 5);
+  const geo = new THREE.IcosahedronGeometry(1, 3);
   const p = geo.attributes.position;
   const v = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) {

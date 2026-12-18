@@ -12,8 +12,8 @@ function aleatorio(semilla) {
 }
 
 // Crea una roca irregular a partir de un icosaedro
-function formaRoca(semilla) {
-  const geo = new THREE.IcosahedronGeometry(1, 3);
+function formaRoca(semilla, detalle = 2) {
+  const geo = new THREE.IcosahedronGeometry(1, detalle);
   const p = geo.attributes.position;
   const v = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) {
@@ -43,6 +43,8 @@ export function crearRocas() {
   const m = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const e = new THREE.Euler();
+  const pos = new THREE.Vector3();
+  const esc = new THREE.Vector3();
   const color = new THREE.Color();
 
   for (let f = 0; f < FORMAS; f++) {
@@ -64,7 +66,9 @@ export function crearRocas() {
       e.set(rnd() * 0.5, rnd() * Math.PI * 2, rnd() * 0.5);
       q.setFromEuler(e);
       const y = alturaEn(x, z) - s * 0.18; // ligeramente enterradas
-      m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(s * (0.8 + rnd() * 0.6), s, s * (0.8 + rnd() * 0.6)));
+      pos.set(x, y, z);
+      esc.set(s * (0.8 + rnd() * 0.6), s, s * (0.8 + rnd() * 0.6));
+      m.compose(pos, q, esc);
       inst.setMatrixAt(i, m);
 
       // Tonos de basalto marrón grisáceo con polvo rojizo
@@ -75,7 +79,7 @@ export function crearRocas() {
   }
 
   // Una roca protagonista en primer plano
-  const heroe = new THREE.Mesh(formaRoca(99.1), material.clone());
+  const heroe = new THREE.Mesh(formaRoca(99.1, 3), material.clone());
   heroe.material.color.set('#5a3a2c');
   const hx = 7, hz = 14;
   heroe.position.set(hx, alturaEn(hx, hz) + 0.4, hz);

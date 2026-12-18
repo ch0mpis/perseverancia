@@ -40,12 +40,15 @@ export async function crearRover() {
 
   const modelo = gltf.scene;
   const camaras = [];
+  const camarasSet = new Set();
   modelo.traverse((o) => {
-    if (o.isMesh) {
-      o.castShadow = true;
-      o.receiveShadow = true;
+    if (!o.name || !ES_CAMARA.test(o.name) || NO_CAMARA.test(o.name)) return;
+    // Evita duplicar submallas hijas (p. ej. soportes HAZCAM_BRACKET dentro de hazcams_rear)
+    for (let p = o.parent; p; p = p.parent) {
+      if (camarasSet.has(p)) return;
     }
-    if (o.name && ES_CAMARA.test(o.name) && !NO_CAMARA.test(o.name)) camaras.push(o);
+    camaras.push(o);
+    camarasSet.add(o);
   });
 
   // Escala real: el modelo ya viene en metros; se comprueba con la altura total
@@ -59,9 +62,37 @@ export async function crearRover() {
   }
   modelo.position.y -= caja.min.y; // ruedas apoyadas en y = 0
 
+  // Sombras selectivas: solo proyectan sombra las piezas grandes (>= 0,25 m)
+  // para evitar cientos de draw calls de sombra en tornillos, cables y soportes.
+  modelo.updateMatrixWorld(true);
+  const cajaSub = new THREE.Box3();
+  const tamSub = new THREE.Vector3();
+  let mallasSombra = 0;
+  let mallasTotal = 0;
+  modelo.traverse((o) => {
+    if (!o.isMesh) return;
+    mallasTotal++;
+    if (o.geometry) {
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      if (o.geometry.boundingBox) {
+        cajaSub.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
+        cajaSub.getSize(tamSub);
+      } else {
+        tamSub.set(0, 0, 0);
+      }
+    } else {
+      cajaSub.setFromObject(o).getSize(tamSub);
+    }
+    const maxDim = Math.max(tamSub.x, tamSub.y, tamSub.z);
+    o.castShadow = maxDim >= 0.25;
+    o.receiveShadow = true;
+    if (o.castShadow) mallasSombra++;
+  });
+
   // Nombres de las piezas que son cámaras, para usarlas más adelante
   console.log(
-    `Perseverance cargado (${tam.x.toFixed(2)} × ${tam.y.toFixed(2)} × ${tam.z.toFixed(2)} m). ` +
+    `Perseverance cargado (${tam.x.toFixed(2)} × ${tam.y.toFixed(2)} × ${tam.z.toFixed(2)} m; ` +
+    `sombras: ${mallasSombra}/${mallasTotal} mallas). ` +
     `Piezas que son cámaras (${camaras.length}):\n` +
     camaras.map((c) => `  · ${c.name}`).join('\n')
   );

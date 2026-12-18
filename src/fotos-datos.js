@@ -1,0 +1,153 @@
+// Catálogo curado de fotos reales de Marte tomadas por las 4 cámaras de Perseverance
+// (NASA Mars 2020 Raw Images API, revisadas visualmente: a color, horizonte, brazo y rocas;
+// sin cielo vacío, sol, calibración ni miniaturas).
+// Cada foto incluye su URL oficial de NASA, respaldo local en public/fotos/ y consulta
+// para la API secundaria NASA Image & Video Library (images-api.nasa.gov) por si falla el enlace.
+
+export const CAMARAS_FOTOS = [
+  {
+    pieza: 'Mastcam_Z_cams',
+    nombre: 'Mastcam-Z',
+    subtitulo: 'Cámara científica con zoom del mástil',
+    consultaRespaldo: 'perseverance mastcam-z mars rocks jezero',
+    // Offset local (en metros) para situar el punto brillante justo sobre las lentes del mástil
+    ajusteLocal: [0.06, 0.56, 0.25],
+    fotos: [
+      {
+        sol: 2063,
+        fechaUtc: '2026-12-09T09:57:28.075Z',
+        instrumento: 'MCZ_LEFT',
+        urlNasa: 'https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02063/ids/edr/browse/zcam/ZL0_2063_0850080640_769EBY_N0930226ZCAM10064_1100LMJ01_800.jpg',
+        urlGrande: 'https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02063/ids/edr/browse/zcam/ZL0_2063_0850080640_769EBY_N0930226ZCAM10064_1100LMJ01_1200.jpg',
+        urlLocal: '/fotos/mcz-1.jpg',
+        descripcion: 'Campo de rocas y arena iluminado por el sol en el borde del cráter Jezero.',
+      },
+      {
+        sol: 2065,
+        fechaUtc: '2026-12-11T12:07:56.502Z',
+        instrumento: 'MCZ_LEFT',
+        urlNasa: 'https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02065/ids/edr/browse/zcam/ZL0_2065_0850261311_956EBY_N0930254ZCAM10066_1100LMJ03_800.jpg',
+        urlGrande: 'https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02065/ids/edr/browse/zcam/ZL0_2065_0850261311_956EBY_N0930254ZCAM10066_1100LMJ03_1200.jpg',
+        urlLocal: '/fotos/mcz-2.jpg',
+        descripcion: 'Losas de roca marciana cubiertas de polvo ocre bajo luz directa.',
+      },
+      {
+        sol: 2065,
+        fechaUtc: '2026-12-11T09:32:01.435Z',
+        instrumento: 'MCZ_LEFT',
+        urlNasa: 'https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02065/ids/edr/browse/zcam/ZL0_2065_0850251961_443EBY_N0930254ZCAM04508_1100LMJ01_800.jpg',
+        urlGrande: 'https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02065/ids/edr/browse/zcam/ZL0_2065_0850251961_443EBY_N0930254ZCAM04508_1100LMJ01_1200.jpg',
+        urlLocal: '/fotos/mcz-3.jpg',
+        descripcion: 'Detalle cercano de afloramiento rocoso fracturado con arena fina.',
+      },
+    ],
+  },
+  {
+    pieza: 'NavCams',
+    nombre: 'NavCam',
+    subtitulo: 'Cámara estéreo de navegación',
+    consultaRespaldo: 'perseverance navcam mars surface',
+    ajusteLocal: [-0.08, 0.48, 0.25],
+    fotos: [
+      {
+        sol: 2070,
+        fechaUtc: '2026-12-16T18:52:18.500Z',
+        instrumento: 'NAVCAM_LEFT',
+        urlNasa: 'https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/ncam/NLF_2070_0850717589_351ECM_N0930254NCAM00347_07_195J01_800.jpg',
+        urlGrande: 'https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/ncam/NLF_2070_0850717589_351ECM_N0930254NCAM00347_07_195J01_800.jpg',
+        urlLocal: '/fotos/nav-1.jpg',
+        descripcion: 'El brazo robótico de Perseverance extendido sobre el suelo rocoso de Marte.',
+      },
+      {
+        sol: 2071,
+        fechaUtc: '2026-12-17T19:39:05.543Z',
+        instrumento: 'NAVCAM_LEFT',
+        urlNasa: 'https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02071/ids/edr/browse/ncam/NLF_2071_0850806794_441ECM_N0930254NCAM00709_01_095J01_800.jpg',
+        urlGrande: 'https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02071/ids/edr/browse/ncam/NLF_2071_0850806794_441ECM_N0930254NCAM00709_01_095J01_800.jpg',
+        urlLocal: '/fotos/nav-2.jpg',
+        descripcion: 'Terreno rocoso y arena iluminados con sombras marcadas al atardecer marciano.',
+      },
+      {
+        sol: 2068,
+        fechaUtc: '2026-12-14T17:01:52.714Z',
+        instrumento: 'NAVCAM_LEFT',
+        urlNasa: 'https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02068/ids/edr/browse/ncam/NLF_2068_0850538164_101ECM_N0930254NCAM00709_01_095J01_800.jpg',
+        urlGrande: 'https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02068/ids/edr/browse/ncam/NLF_2068_0850538164_101ECM_N0930254NCAM00709_01_095J01_1200.jpg',
+        urlLocal: '/fotos/nav-3.jpg',
+        descripcion: 'Suelo fracturado y cantos dispersos frente a la trayectoria del rover.',
+      },
+    ],
+  },
+  {
+    pieza: 'hazcams_front',
+    nombre: 'Hazcam delantera',
+    subtitulo: 'Cámara gran angular de obstáculos',
+    consultaRespaldo: 'perseverance hazcam mars wheel tracks',
+    ajusteLocal: [0, 0.08, 0.16],
+    fotos: [
+      {
+        sol: 2071,
+        fechaUtc: '2026-12-17T20:01:01.168Z',
+        instrumento: 'FRONT_HAZCAM_LEFT_A',
+        urlNasa: 'https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02071/ids/edr/browse/fcam/FLF_2071_0850808110_804ECM_N0930254FHAZ00206_01_295J01_800.jpg',
+        urlGrande: 'https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02071/ids/edr/browse/fcam/FLF_2071_0850808110_804ECM_N0930254FHAZ00206_01_295J01_800.jpg',
+        urlLocal: '/fotos/fhaz-1.jpg',
+        descripcion: 'Horizonte marciano, rueda delantera, huellas en la arena y el brazo trabajando.',
+      },
+      {
+        sol: 2068,
+        fechaUtc: '2026-12-14T17:18:57.987Z',
+        instrumento: 'FRONT_HAZCAM_LEFT_A',
+        urlNasa: 'https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02068/ids/edr/browse/fcam/FLF_2068_0850539190_246ECM_N0930254FHAZ00206_01_295J01_800.jpg',
+        urlGrande: 'https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02068/ids/edr/browse/fcam/FLF_2068_0850539190_246ECM_N0930254FHAZ00206_01_295J01_800.jpg',
+        urlLocal: '/fotos/fhaz-2.jpg',
+        descripcion: 'Sombra del brazo robótico sobre rocas de Jezero con colinas al fondo.',
+      },
+      {
+        sol: 2067,
+        fechaUtc: '2026-12-13T11:25:57.848Z',
+        instrumento: 'FRONT_HAZCAM_LEFT_A',
+        urlNasa: 'https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02067/ids/edr/browse/fcam/FLF_2067_0850431610_441ECM_N0930254FHAZ00206_01_295J01_800.jpg',
+        urlGrande: 'https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02067/ids/edr/browse/fcam/FLF_2067_0850431610_441ECM_N0930254FHAZ00206_01_295J01_800.jpg',
+        urlLocal: '/fotos/fhaz-3.jpg',
+        descripcion: 'Paisaje soleado de Marte con huellas de Perseverance y torreta del brazo.',
+      },
+    ],
+  },
+  {
+    pieza: 'WATSON',
+    nombre: 'WATSON',
+    subtitulo: 'Cámara macro en la torreta del brazo',
+    consultaRespaldo: 'perseverance watson sherloc mars rock closeup',
+    ajusteLocal: [0.08, 0.08, 0.12],
+    fotos: [
+      {
+        sol: 2071,
+        fechaUtc: '2026-12-17T19:59:30.850Z',
+        instrumento: 'SHERLOC_WATSON',
+        urlNasa: 'https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02071/ids/edr/browse/shrlc/SIF_2071_0850808018_144EBY_N0930254SRLC01045_0000LMJ01_800.jpg',
+        urlGrande: 'https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02071/ids/edr/browse/shrlc/SIF_2071_0850808018_144EBY_N0930254SRLC01045_0000LMJ01_1200.jpg',
+        urlLocal: '/fotos/watson-1.jpg',
+        descripcion: 'Macro de cristales minerales incrustados en polvo rojizo marciano.',
+      },
+      {
+        sol: 2068,
+        fechaUtc: '2026-12-14T17:20:31.717Z',
+        instrumento: 'SHERLOC_WATSON',
+        urlNasa: 'https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02068/ids/edr/browse/shrlc/SIF_2068_0850539281_312EBY_N0930254SRLC00361_0000LMJ01_800.jpg',
+        urlGrande: 'https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02068/ids/edr/browse/shrlc/SIF_2068_0850539281_312EBY_N0930254SRLC00361_0000LMJ01_800.jpg',
+        urlLocal: '/fotos/watson-2.jpg',
+        descripcion: 'Primer plano de roca oscura fracturada con granos minerales brillantes.',
+      },
+      {
+        sol: 2066,
+        fechaUtc: '2026-12-12T12:45:14.210Z',
+        instrumento: 'SHERLOC_WATSON',
+        urlNasa: 'https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02066/ids/edr/browse/shrlc/SIF_2066_0850349964_679EBY_N0930254SRLC00336_0000LMJ01_800.jpg',
+        urlGrande: 'https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02066/ids/edr/browse/shrlc/SIF_2066_0850349964_679EBY_N0930254SRLC00336_0000LMJ01_1200.jpg',
+        urlLocal: '/fotos/watson-3.jpg',
+        descripcion: 'Textura sedimentaria de roca marciana analizada a pocos centímetros.',
+      },
+    ],
+  },
+];

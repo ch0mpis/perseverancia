@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { fbm, ruido } from './ruido.js';
 
 const TAM = 1400;       // ancho del terreno en metros
-const SEGMENTOS = 520;  // resolución de la malla
+const SEGMENTOS = 360;  // resolución de la malla
 
 // Dirección del viento dominante: las crestas de las dunas son perpendiculares a ella
 const VIENTO = new THREE.Vector2(0.8, 0.6).normalize();
@@ -41,7 +41,7 @@ const LADO = SEGMENTOS + 1;
 const CELDA = TAM / SEGMENTOS;
 
 // Altura de la superficie tal como se dibuja: interpola el mismo triángulo de la malla
-// que contiene (x, z). Las celdas miden ~2,7 m, así que alturaEn() puede diferir unos
+// que contiene (x, z). Las celdas miden ~3,9 m, así que alturaEn() puede diferir unos
 // centímetros; para apoyar el rover y sus huellas hace falta la altura exacta.
 export function alturaSuelo(x, z) {
   if (!rejilla) return alturaEn(x, z);
@@ -110,6 +110,6 @@ export function crearTerreno() {
   });
   const malla = new THREE.Mesh(geo, mat);
   malla.receiveShadow = true;
-  malla.castShadow = true; // las dunas también se sombrean entre sí
+  malla.castShadow = false; // ahorra ~259k triángulos en el pase de sombras; el rover y las rocas siguen proyectando sombra sobre el suelo
   return malla;
 }

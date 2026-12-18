@@ -16,6 +16,10 @@ import { crearLunas } from './lunas.js';
 import { crearPolvo } from './polvo.js';
 import { crearRover, colocarRover } from './rover.js';
 import { crearHuellas } from './huellas.js';
+import { crearControlCamaras } from './camaras.js';
+import { crearMonitorRendimiento } from './rendimiento.js';
+import { crearControlMision } from './control-mision.js';
+import { crearFotosCamaras } from './fotos-camaras.js';
 
 // --- Renderizador ---------------------------------------------------------
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -24,7 +28,10 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap; // sombras de borde suave
+renderer.shadowMap.type = THREE.PCFShadowMap; // sombras de borde suave
+renderer.shadowMap.autoUpdate = false; // sombras bajo demanda (ahorra el pase completo en reposo)
+renderer.shadowMap.needsUpdate = true;
+renderer.info.autoReset = false; // se reinicia una vez por fotograma para contar todas las pasadas
 document.body.appendChild(renderer.domElement);
 
 // --- Escena y cámara --------------------------------------------------------
@@ -49,6 +56,26 @@ controls.minDistance = 4;
 controls.maxDistance = 60;
 controls.maxPolarAngle = Math.PI * 0.495; // no atravesar el suelo
 
+// Selector de cámaras (Exterior orbital + cámaras a bordo del rover)
+const controlCamaras = crearControlCamaras({
+  camera,
+  controls,
+  contenedor: document.getElementById('camaras'),
+});
+
+// Control de misión dentro del juego (4 datos reales de Percy, ocultable con T)
+const controlMision = crearControlMision({
+  contenedor: document.getElementById('control-mision'),
+});
+
+// Puntos brillantes sobre las 4 cámaras del rover para abrir fotos reales de Marte
+const fotosCamaras = crearFotosCamaras({
+  camera,
+  capaPuntos: document.getElementById('puntos-camara'),
+  visor: document.getElementById('visor-foto'),
+  flashEl: document.getElementById('flash-obturador'),
+});
+
 // --- Elementos del paisaje -------------------------------------------------
 scene.add(crearCielo());
 scene.add(crearTerreno());
@@ -64,12 +91,47 @@ let rover = null;
 const posAnterior = new THREE.Vector3();
 const ruedasHuella = [];
 
+// Control de sombras bajo demanda: actualiza como máximo cada ~50 ms en movimiento
+// y una vez exacta cuando el rover se detiene o acaba de cargarse.
+const INTERVALO_SOMBRA_MS = 50;
+const sombraPosAnterior = new THREE.Vector3();
+let sombraRumboAnterior = NaN;
+let sombraUltimoMs = -Infinity;
+
+function marcarSombraActualizada(ahora) {
+  if (rover) {
+    sombraPosAnterior.copy(rover.position);
+    sombraRumboAnterior = rover.userData.rumbo;
+  }
+  sombraUltimoMs = ahora;
+  renderer.shadowMap.needsUpdate = true;
+}
+
+function actualizarSombraRover(ahora, enMovimiento) {
+  const desfasada =
+    rover.position.distanceToSquared(sombraPosAnterior) > 1e-6 ||
+    Math.abs(rover.userData.rumbo - sombraRumboAnterior) > 1e-4;
+
+  if (!desfasada) return;
+
+  if (!enMovimiento || ahora - sombraUltimoMs >= INTERVALO_SOMBRA_MS) {
+    marcarSombraActualizada(ahora);
+  }
+}
+
 crearRover()
   .then((r) => {
     rover = r;
     colocarRover(rover, INICIO.x, INICIO.z, INICIO.rumbo);
     posAnterior.copy(rover.position);
     scene.add(rover);
+    rover.updateMatrixWorld(true);
+    marcarSombraActualizada(performance.now());
+    controlCamaras.vincularRover(rover);
+    fotosCamaras.vincularRover(rover);
+    if (import.meta.env.DEV && window.__marte) {
+      window.__marte.rover = rover;
+    }
     fotogramas = 0; // el check espera a ver el rover ya dibujado
   })
   .catch((e) => {
@@ -89,8 +151,13 @@ const LADO_CAMARA = 0.35; // radianes: un poco ladeada para no tapar el sol con 
 function seguirRover(dt) {
   delta.subVectors(rover.position, posAnterior);
   posAnterior.copy(rover.position);
-  camera.position.add(delta);
+  // El objetivo siempre acompaña al rover (mantiene las sombras centradas y
+  // deja la cámara exterior encuadrada al volver desde una cámara a bordo)
   controls.target.add(delta);
+
+  if (!controlCamaras.esExterior()) return;
+
+  camera.position.add(delta);
 
   // Al conducir, girar la cámara alrededor del rover hasta quedar detrás de él
   const { velocidad, rumbo } = rover.userData;
@@ -108,11 +175,11 @@ function seguirRover(dt) {
 // --- Iluminación: sol de tarde y luz ambiental del cielo -------------------
 const sol = new THREE.DirectionalLight(COLORES.luzSol, 3.2);
 sol.castShadow = true;
-sol.shadow.mapSize.set(4096, 4096);
+sol.shadow.mapSize.set(2048, 2048);
 sol.shadow.bias = -0.0004;
 sol.shadow.normalBias = 0.04;
 const cam = sol.shadow.camera;
-cam.left = -140; cam.right = 140; cam.top = 140; cam.bottom = -140;
+cam.left = -95; cam.right = 95; cam.top = 95; cam.bottom = -95;
 cam.near = 1; cam.far = 900;
 scene.add(sol, sol.target);
 
@@ -133,26 +200,65 @@ const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
+// --- Monitor de rendimiento y calidad adaptativa ----------------------------
+const rendimiento = crearMonitorRendimiento({ renderer, composer, bloom, sol });
+
+if (import.meta.env.DEV) {
+  window.__marte = {
+    rover: null,
+    camaras: controlCamaras,
+    rendimiento,
+    mision: controlMision,
+    fotos: fotosCamaras,
+  };
+}
+
 // --- Bucle de animación -----------------------------------------------------
-const reloj = new THREE.Clock();
+const reloj = new THREE.Timer();
 let fotogramas = 0;
 
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    rendimiento.pausar();
+  } else {
+    reloj.reset();
+  }
+});
+
 renderer.setAnimationLoop(() => {
+  if (document.hidden) {
+    rendimiento.pausar();
+    return;
+  }
+
+  reloj.update();
   const dt = Math.min(reloj.getDelta(), 0.05);
-  const t = reloj.elapsedTime;
+  const t = reloj.getElapsed();
 
   if (rover) {
+    const rumboAnterior = rover.userData.rumbo;
     rover.userData.actualizar(dt);
+    const enMovimiento =
+      rover.position.distanceToSquared(posAnterior) > 1e-8 ||
+      Math.abs(rover.userData.rumbo - rumboAnterior) > 1e-5;
     // Huellas de las ruedas centrales de cada lado (las demás pisan casi el mismo surco)
     const r = rover.userData.ruedas(rover, ruedasHuella);
     huellas.userData.actualizar([r[1], r[4]]);
     seguirRover(dt);
+    actualizarSombraRover(performance.now(), enMovimiento);
   }
 
-  controls.update();
-  // La cámara nunca se mete bajo una duna
-  const suelo = alturaSuelo(camera.position.x, camera.position.z) + 0.6;
-  if (camera.position.y < suelo) camera.position.y = suelo;
+  if (controlCamaras.esExterior()) {
+    controls.update();
+    // La cámara exterior nunca se mete bajo una duna
+    const suelo = alturaSuelo(camera.position.x, camera.position.z) + 0.6;
+    if (camera.position.y < suelo) camera.position.y = suelo;
+  } else {
+    controlCamaras.actualizar();
+    // Margen mínimo sobre el terreno para no levantar artificialmente las Hazcams bajas
+    const suelo = alturaSuelo(camera.position.x, camera.position.z) + 0.08;
+    if (camera.position.y < suelo) camera.position.y = suelo;
+  }
   colocarSol();
 
   // El polvo acompaña a la cámara
@@ -160,15 +266,20 @@ renderer.setAnimationLoop(() => {
   polvo.position.y = alturaSuelo(camera.position.x, camera.position.z) - 2;
   polvo.userData.actualizar(dt, t);
 
+  renderer.info.reset();
   composer.render();
+  fotosCamaras.actualizar(!controlCamaras.esExterior());
+  rendimiento.registrarFotograma();
 
   // Señal para "npm run check": la escena ya se dibujó varias veces
-  if (++fotogramas >= 15 && rover !== null) window.__sceneReady = true;
+  if (!window.__sceneReady && rover !== null && ++fotogramas >= 15) {
+    window.__sceneReady = true;
+    rendimiento.marcarListo();
+  }
 });
 
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
-  composer.setSize(innerWidth, innerHeight);
+  rendimiento.redimensionar(innerWidth, innerHeight);
 });

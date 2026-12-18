@@ -7,8 +7,13 @@
   <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body>
+  <div id="puntos-camara" aria-label="Cámaras interactivas de Perseverance"></div>
+  <aside id="control-mision" aria-label="Control de misión de Perseverance"></aside>
+  <div id="camaras" role="group" aria-label="Cámaras del rover"></div>
   <div id="titulo">MARTE · ATARDECER</div>
-  <div id="ayuda">W A S D · conducir &nbsp;&nbsp;·&nbsp;&nbsp; ratón · mover la cámara</div>
+  <div id="ayuda">W A S D · conducir &nbsp;&nbsp;·&nbsp;&nbsp; ratón · cámara &nbsp;&nbsp;·&nbsp;&nbsp; C / 1–8 · vistas &nbsp;&nbsp;·&nbsp;&nbsp; T · telemetría</div>
+  <div id="flash-obturador" aria-hidden="true"></div>
+  <div id="visor-foto" role="dialog" aria-modal="true" aria-label="Foto real de Marte"></div>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>
