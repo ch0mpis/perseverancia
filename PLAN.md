@@ -5,7 +5,7 @@ La carpeta solo contiene `.git` y un `CLAUDE.md` de otro proyecto: una simulaci�
 
 ## Requisito previo (lo haces tú, una sola vez)
 Tu Chrome está en Windows y WSL usa red NAT. Para que Playwright desde WSL llegue al Chrome de Windows:
-1. Añade a `C:\Users\jbuitrago\.wslconfig`:
+1. Añade a `C:\Users\<usuario>\.wslconfig`:
    ```
    [wsl2]
    networkingMode=mirrored
